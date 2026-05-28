@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>工作台 - LabManager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="bg-blob" style="top: -10%; left: -10%;"></div>
+  <div class="bg-blob" style="bottom: -10%; right: -10%; animation-delay: -5s;"></div>
+
+  <nav class="navbar navbar-expand-lg mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="dashboard.html">
+        <i class="fas fa-microscope me-2"></i>LabManager
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav ms-auto align-items-center">
+          <a class="nav-link active" href="dashboard.html">工作台</a>
+          <a class="nav-link" href="device.html">设备管理</a>
+          <a class="nav-link" href="consumable.html">耗材管理</a>
+          <a class="nav-link" href="lab.html">实验室查询</a>
+          <button class="btn btn-logout ms-lg-4 px-4 rounded-pill btn-sm" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1"></i> 退出系统
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row align-items-center mb-5">
+      <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">
+          你好, <span id="welcomeName" class="text-primary">--</span> 👋
+        </h2>
+        <p class="text-muted mb-0">欢迎回来，以下是实验室当前的实时运行概况。</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <div class="d-inline-flex align-items-center bg-white p-2 rounded-4 shadow-sm">
+          <div class="bg-success rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+          <span class="small fw-600 text-secondary">系统监控中 · 实时数据已同步</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-md-3">
+        <div class="stat-card shadow-sm">
+          <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;">
+            <i class="fas fa-layer-group"></i>
+          </div>
+          <p class="text-muted small fw-bold mb-1">资产设备总数</p>
+          <h2 class="fw-bold mb-0" id="totalDevices">--</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card shadow-sm">
+          <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <p class="text-muted small fw-bold mb-1">库存健康度</p>
+          <h2 class="fw-bold mb-0" id="stockRate">--%</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card shadow-sm">
+          <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+            <i class="fas fa-tools"></i>
+          </div>
+          <p class="text-muted small fw-bold mb-1">待维护设备</p>
+          <h2 class="fw-bold mb-0" id="warningCount">--</h2>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card shadow-sm">
+          <div class="stat-icon" style="background: rgba(6, 182, 212, 0.1); color: #06b6d4;">
+            <i class="fas fa-door-open"></i>
+          </div>
+          <p class="text-muted small fw-bold mb-1">开放实验室</p>
+          <h2 class="fw-bold mb-0" id="openLabs">--</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-8">
+        <div class="bg-white p-4 rounded-5 shadow-sm h-100">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="fw-bold mb-0">快捷入口 / Quick Access</h5>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <a href="device.html" class="quick-link">
+                <i class="fas fa-hdd"></i>
+                <span class="fw-600">设备档案管理</span>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="consumable.html" class="quick-link">
+                <i class="fas fa-vial"></i>
+                <span class="fw-600">试剂耗材库存</span>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="lab.html" class="quick-link">
+                <i class="fas fa-map-marker-alt"></i>
+                <span class="fw-600">科研空间分配</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="alert-card p-4 h-100 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0 text-danger"><i class="fas fa-fire me-2"></i>库存预警</h5>
+          </div>
+          <div id="alertList">
+            <div class="text-center py-4 text-muted small">
+              <div class="spinner-border spinner-border-sm mb-2"></div>
+              <div>正在获取预警信息...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

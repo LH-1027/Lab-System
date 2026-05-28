@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实验室管理 - LabManager</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lab.css">
+</head>
+
+<body>
+
+    <div class="bg-blob" style="top: -10%; left: -10%;"></div>
+    <div class="bg-blob" style="bottom: -10%; right: -10%; animation-delay: -5s;"></div>
+
+    <nav class="navbar navbar-expand-lg mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">
+                <i class="fas fa-shield-halved me-2"></i>LabManager
+            </a>
+            <div class="navbar-nav ms-auto align-items-center">
+                <a class="nav-link" href="dashboard.html">工作台</a>
+                <a class="nav-link" href="device.html">设备管理</a>
+                <a class="nav-link" href="consumable.html">耗材管理</a>
+                <a class="nav-link active" href="lab.html">实验室管理</a>
+                <button class="btn btn-outline-danger ms-lg-3 rounded-pill btn-sm px-4" onclick="logout()">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">实验室空间档案</h2>
+                <p class="text-muted mb-0">规划实验室资源，提升空间利用率</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <i class="fas fa-plus me-2"></i>新增实验室
+            </button>
+        </div>
+
+        <div class="content-card shadow-sm">
+            <div class="p-4 bg-white border-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="search-box">
+                            <i class="fas fa-search text-muted me-2"></i>
+                            <input type="text" id="searchLab" class="form-control border-0 shadow-none p-0"
+                                placeholder="检索实验室名称或位置..." oninput="searchLabs()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">实验室信息</th>
+                            <th>负责人</th>
+                            <th>容纳人数</th>
+                            <th>位置</th>
+                            <th>状态</th>
+                            <th class="text-end pe-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="labTable">
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">正在加载空间数据...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 border-top bg-light d-flex justify-content-between align-items-center">
+                <div class="text-muted small fw-600">
+                    共 <span id="totalCount">0</span> 个实验室
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0" id="labPagination">
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="labModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="fw-bold" id="modalTitle">实验室档案配置</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="labForm">
+                        <input type="hidden" id="labId">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">实验室名称</label>
+                            <input type="text" class="form-control" id="labName" placeholder="如：人工智能视觉实验室">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">负责人</label>
+                                <input type="text" class="form-control" id="labManager" placeholder="姓名">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted text-uppercase">容纳人数</label>
+                                <input type="number" class="form-control" id="labCapacity" placeholder="30">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">所属楼宇 / 位置</label>
+                            <input type="text" class="form-control" id="labBuilding" placeholder="如：科技实验楼 A座 3F">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-muted text-uppercase">运营状态</label>
+                            <select class="form-select border-2" id="labStatus">
+                                <option value="1">✅ 开放使用 (Active)</option>
+                                <option value="0">🔧 闭馆维护 (Maintenance)</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted text-uppercase">备注说明 / Remark</label>
+                            <textarea class="form-control border-2" id="labRemark" rows="3"
+                                placeholder="填写实验室规章、设备限制或特殊说明..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 bg-light p-4">
+                    <button class="btn btn-link text-decoration-none text-muted fw-bold"
+                        data-bs-dismiss="modal">取消</button>
+                    <button class="btn btn-primary px-5 shadow" onclick="saveLab()">保存记录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/lab.js"></script>
+</body>
+
+</html>

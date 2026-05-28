@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>耗材管理 - LabManager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/consumable.css">
+</head>
+
+<body>
+
+  <div class="bg-blob" style="top: -10%; left: -10%;"></div>
+  <div class="bg-blob" style="bottom: -10%; right: -10%; animation-delay: -5s;"></div>
+
+  <nav class="navbar navbar-expand-lg mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="dashboard.html">
+        <i class="fas fa-vial me-2"></i>LabManager
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav ms-auto align-items-center">
+          <a class="nav-link" href="dashboard.html">工作台</a>
+          <a class="nav-link" href="device.html">设备管理</a>
+          <a class="nav-link active" href="consumable.html">耗材管理</a>
+          <a class="nav-link" href="lab.html">实验室查询</a>
+          <button class="btn btn-outline-danger ms-lg-3 rounded-pill btn-sm px-4" onclick="logout()">
+            <i class="fas fa-sign-out-alt me-1"></i>退出
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container pb-5">
+    <div class="row align-items-end mb-5">
+      <div class="col-md-8">
+        <h2 class="fw-bold text-dark mb-1">耗材库存档案</h2>
+        <p class="text-muted mb-0">监控耗材生命周期，保障实验平稳运行</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <button class="btn btn-primary shadow-sm" onclick="openAddModal()">
+          <i class="fas fa-plus-circle me-2"></i>耗材入库登记
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-9">
+        <div class="content-card shadow-sm">
+          <div class="p-4 bg-white">
+            <div class="search-group d-flex align-items-center">
+              <i class="fas fa-search text-muted me-3"></i>
+              <input type="text" id="consumableKeyword" class="form-control border-0 bg-transparent shadow-none p-0"
+                placeholder="快速检索耗材名称..." oninput="searchConsumables()">
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th class="ps-4">耗材名称</th>
+                  <th>规格参数</th>
+                  <th>当前库存</th>
+                  <th>库存状态</th>
+                  <th class="text-end pe-4">管理操作</th>
+                </tr>
+              </thead>
+              <tbody id="consumableTable">
+                <tr>
+                  <td colspan="5" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted small">正在同步库存数据...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 border-top bg-light d-flex justify-content-between align-items-center">
+            <div class="text-muted small fw-600">
+              共 <span id="paginationTotal">0</span> 条记录
+            </div>
+            <nav>
+              <ul class="pagination pagination-sm mb-0" id="consumablePagination">
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="stats-card mb-4 shadow-sm">
+          <div class="small opacity-75 mb-1">总入库品类</div>
+          <h2 class="fw-bold mb-3" id="totalConsumableTypes">0</h2>
+          <div class="small opacity-75 mb-1">需补货项</div>
+          <h2 class="fw-bold text-warning" id="lowStockCount">0</h2>
+        </div>
+
+        <div class="content-card p-4">
+          <h6 class="fw-bold mb-3">系统提示</h6>
+          <div class="small text-muted mb-0">
+            当耗材库存低于<b>预警阈值</b>时，系统将自动标记为红色的“需补货”状态，请及时采购。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="consumableModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 px-4 pt-4">
+          <h5 class="modal-title fw-bold" id="modalTitle">📦 耗材入库登记</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="consumableForm">
+            <input type="hidden" id="conId">
+            <div class="mb-4">
+              <label class="form-label fw-600 small">耗材名称 / Name</label>
+              <input type="text" class="form-control" id="conName" placeholder="例如：无水乙醇" required>
+            </div>
+            <div class="row mb-4 g-3">
+              <div class="col-6">
+                <label class="form-label fw-600 small">规格 / Specification</label>
+                <input type="text" class="form-control" id="conSpec" placeholder="500ml">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-600 small">单位 / Unit</label>
+                <input type="text" class="form-control" id="conUnit" placeholder="瓶">
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label fw-600 small">入库数量 / Quantity</label>
+                <input type="number" class="form-control" id="conQty" placeholder="0">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-600 small">预警阈值 / Threshold</label>
+                <input type="number" class="form-control" id="conThreshold" placeholder="10">
+              </div>
+            </div>
+            <div class="row g-3 mt-1">
+              <div class="col-12">
+                <label class="form-label fw-600 small">备注说明 / Remark</label>
+                <textarea class="form-control" id="conRemark" rows="3" placeholder="例如：存放于 A3 货架，需避光保存..."></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 p-4 pt-0">
+          <button type="button" class="btn btn-light px-4 rounded-3 text-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary px-4 shadow-sm" onclick="saveConsumable()">确认入库</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/consumable.js"></script>
+</body>
+
+</html>
